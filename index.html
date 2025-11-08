@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Notes App - Proyek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <app-bar title="Notes App" subtitle="Catatan harian - Proyek Submission - Raka Satria Efendi"></app-bar>
+
+    <div class="layout">
+      <aside class="panel">
+        <note-form></note-form>
+        <div class="help">Tip: Gunakan tombol warna pada tiap catatan untuk menandai prioritas. Semua input divalidasi realtime.</div>
+        <div style="height:14px"></div>
+        <div class="stats">
+          <div class="stat"><strong id="totalCount">0</strong><span>Total</span></div>
+          <div class="stat"><strong id="recentCount">0</strong><span>Terakhir</span></div>
+        </div>
+      </aside>
+
+      <main>
+        <note-list></note-list>
+        <footer class="note-footer">
+          Built with Web Components • Responsive • Realtime validation • Custom attributes • rakasatriaefendi(username dicoding)
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Templates -->
+  <template id="app-bar-template">
+    <style>
+      :host{display:block}
+      .bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px}
+      .title{display:flex;gap:12px;align-items:center}
+      .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700}
+      .meta{line-height:1}
+      .meta h1{margin:0;font-size:16px}
+      .meta p{margin:0;color:var(--muted);font-size:12px}
+    </style>
+    <div class="bar">
+      <div class="title">
+        <div class="logo">N</div>
+        <div class="meta">
+          <h1 id="appTitle"></h1>
+          <p id="appSub"></p>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--muted)" id="timeNow"></div>
+    </div>
+  </template>
+
+  <template id="note-form-template">
+    <style>
+      :host{display:block}
+      form{display:flex;flex-direction:column;gap:10px}
+      label{font-size:13px}
+      input,textarea,select{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px;border-radius:8px;color:inherit;font-size:14px}
+      textarea{min-height:120px;resize:vertical}
+      .row{display:flex;gap:8px}
+      button{padding:10px 12px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;font-weight:600;cursor:pointer}
+      button[disabled]{opacity:0.5;cursor:not-allowed}
+      .error{font-size:12px;color:#ffb4b4}
+      .colors{display:flex;gap:8px}
+      .swatch{width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent}
+      .swatch[selected]{box-shadow:0 4px 14px rgba(0,0,0,0.6);transform:translateY(-2px)}
+    </style>
+
+    <form novalidate>
+      <div>
+        <label for="title">Judul</label>
+        <input id="title" name="title" type="text" placeholder="Masukkan judul..." required minlength="3" />
+        <div class="error" id="titleError" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <label for="body">Isi</label>
+        <textarea id="body" name="body" placeholder="Tulis catatan..." required minlength="8"></textarea>
+        <div class="error" id="bodyError" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <label>Label warna (prioritas)</label>
+        <div id="colorPicker" class="colors">
+            <div class="swatch-wrapper">
+                <div class="swatch" data-color="#7c3aed" style="background:#7c3aed"></div>
+                <span class="swatch-label">Normal</span>
+            </div>
+            <div class="swatch-wrapper">
+                <div class="swatch" data-color="#06b6d4" style="background:#06b6d4"></div>
+                <span class="swatch-label">Info</span>
+            </div>
+            <div class="swatch-wrapper">
+                <div class="swatch" data-color="#ef4444" style="background:#ef4444"></div>
+                <span class="swatch-label">High</span>
+            </div>
+            <div class="swatch-wrapper">
+                <div class="swatch" data-color="#f59e0b" style="background:#f59e0b"></div>
+                <span class="swatch-label">Medium</span>
+            </div>
+        </div>
+      <div class="row">
+        <button id="saveBtn" type="submit" disabled>Simpan</button>
+        <button id="clearBtn" type="button">Bersihkan</button>
+      </div>
+    </form>
+  </template>
+
+  <template id="note-card-template">
+    <style>
+      :host{display:block}
+      .card{padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);min-height:120px;position:relative;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+      .tag{position:absolute;right:12px;top:12px;padding:6px 8px;border-radius:8px;color:white;font-weight:600;font-size:12px}
+      h3{margin:0 0 8px;font-size:15px}
+      p{margin:0 0 10px;color:var(--muted);font-size:13px;white-space:pre-wrap}
+      .meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:var(--muted)}
+      .actions{display:flex;gap:8px}
+      .btn{background:transparent;border:0;padding:6px;border-radius:8px;cursor:pointer}
+    </style>
+
+    <article class="card">
+      <div class="tag" id="tag">Label</div>
+      <h3 id="title"></h3>
+      <p id="body"></p>
+      <div class="meta">
+        <div id="date"></div>
+        <div class="actions">
+          <button class="btn edit">✏️</button>
+          <button class="btn del">🗑️</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
